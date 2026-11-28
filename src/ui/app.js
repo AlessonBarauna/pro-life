@@ -9191,7 +9191,9 @@ ${confirmBar}${termsPanel}<div class="actions neg-actions main"><button class="p
     const now = Date.now();
     if (!autosaveFirstAsk) autosaveFirstAsk = now;
     clearTimeout(autosaveTimer);
-    const wait = Math.max(0, Math.min(2500, 20000 - (now - autosaveFirstAsk)));
+    // Com o Mercado aberto o jogador toca várias vezes seguidas: salva só quando ele para por ~7 s (ou ao sair/minimizar), para o salvamento (pesado em carreiras longas) não travar a tela.
+    const marketOpen = !!document.querySelector(".tfh-sidenav");
+    const wait = Math.max(0, Math.min(marketOpen ? 7000 : 2500, 20000 - (now - autosaveFirstAsk)));
     autosaveTimer = setTimeout(() => { (window.requestIdleCallback ? window.requestIdleCallback(() => autosaveNow(), { timeout: 4000 }) : autosaveNow()); }, wait);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autosaveNow(true); });

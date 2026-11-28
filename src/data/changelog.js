@@ -6,6 +6,14 @@
   "use strict";
   const ENTRIES = [
     {
+      id: "2026-11-28-d",
+      date: "2026-11-28",
+      title: "Mercado mais fluido",
+      items: [
+        { type: "ajuste", text: "Com o Mercado aberto, o salvamento automático espera você parar de tocar (cerca de 7 s) em vez de salvar logo após cada ação; em carreiras longas o salvamento é pesado e travava a tela." }
+      ]
+    },
+    {
       id: "2026-11-28-c",
       date: "2026-11-28",
       title: "Início: Caixa, classificação e Promessas",
