@@ -571,19 +571,23 @@
       if (JSON.stringify(StatsCompact.expand(JSON.parse(JSON.stringify(stateOut.statistics)))) !== JSON.stringify(StatsCompact.expand(rest.statistics))) throw Error("Verificacao das estatisticas compactas falhou.");
     }
     const prepared = typeof codec.deltaFast === "function" && typeof codec.verifyFast === "function" ? basePrepared(base, codec) : null;
-    let patch;
+    let patch, deltaJson = null;
     if (prepared) {
       // 34F.17: caminho rapido (mesmo envelope e mesma verificacao de ida e volta, sem reserializar a base inteira).
       const r = codec.deltaFast(prepared, base, internationalPlayers);
       patch = r.patch;
-      if (!codec.verifyFast(prepared, patch, r.currentJson)) throw Error("Verificacao do save compacto falhou.");
+      if (!codec.verifyFast(prepared, patch, r.currentJson, r.changedIdx)) throw Error("Verificacao do save compacto falhou.");
+      // Os registros alterados ja foram serializados em deltaFast: reaproveita o texto em vez de serializar de novo (mesmo resultado byte a byte).
+      if (Array.isArray(r.changedJson) && r.changedJson.length === patch.changes.length) deltaJson = '{"changes":[' + r.changedJson.join(",") + '],"removed":' + JSON.stringify(patch.removed) + ',"order":' + JSON.stringify(patch.order) + "}";
     } else {
       patch = codec.delta(base, internationalPlayers);
       // Verificacao antes de gravar: a reconstrucao precisa ser identica ao estado atual.
       const back = codec.restore(base, patch);
       if (JSON.stringify(back) !== JSON.stringify(internationalPlayers)) throw Error("Verificacao do save compacto falhou.");
     }
-    const value = { format: "PRO_LIFE_HYBRID", version: sparse ? 2 : 1, ...(sparse ? { statsFormat: SPARSE_STATS } : {}), state: stateOut, delta: patch, fingerprint: baseFingerprint(base, codec) };
+    const fp = baseFingerprint(base, codec);
+    if (deltaJson !== null) return '{"format":"PRO_LIFE_HYBRID","version":' + (sparse ? 2 : 1) + (sparse ? ',"statsFormat":' + JSON.stringify(SPARSE_STATS) : "") + ',"state":' + JSON.stringify(stateOut) + ',"delta":' + deltaJson + ',"fingerprint":' + JSON.stringify(fp) + "}";
+    const value = { format: "PRO_LIFE_HYBRID", version: sparse ? 2 : 1, ...(sparse ? { statsFormat: SPARSE_STATS } : {}), state: stateOut, delta: patch, fingerprint: fp };
     return JSON.stringify(value);
   }
 

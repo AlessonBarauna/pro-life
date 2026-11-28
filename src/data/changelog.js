@@ -6,6 +6,15 @@
   "use strict";
   const ENTRIES = [
     {
+      id: "2026-11-28-e",
+      date: "2026-11-28",
+      title: "Salvamento bem mais leve",
+      items: [
+        { type: "ajuste", text: "O salvamento automático ficou cerca de 40% mais rápido em carreiras longas (menos trabalho repetido na hora de gravar), mantendo as mesmas verificações de segurança." },
+        { type: "ajuste", text: "O salvamento deixou de cair no meio de um toque: ele espera você parar por um instante antes de gravar." }
+      ]
+    },
+    {
       id: "2026-11-28-d",
       date: "2026-11-28",
       title: "Mercado mais fluido",

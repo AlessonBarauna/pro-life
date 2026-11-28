@@ -9174,7 +9174,7 @@ ${confirmBar}${termsPanel}<div class="actions neg-actions main"><button class="p
     else autosaveSoon();
   }
   // Autosave silencioso: ao minimizar/fechar o app (iOS descarta a aba), após interações e a cada 20 s.
-  let autosaveTimer = null, lastAutosave = 0, autosaveWarnAt = 0, autosaveFirstAsk = 0;
+  let autosaveTimer = null, lastAutosave = 0, autosaveWarnAt = 0, autosaveFirstAsk = 0, lastInputAt = 0;
   function autosaveNow(force) {
     clearTimeout(autosaveTimer); autosaveTimer = null; autosaveFirstAsk = 0;
     if (!state || setup) return;
@@ -9194,16 +9194,21 @@ ${confirmBar}${termsPanel}<div class="actions neg-actions main"><button class="p
     // Com o Mercado aberto o jogador toca várias vezes seguidas: salva só quando ele para por ~7 s (ou ao sair/minimizar), para o salvamento (pesado em carreiras longas) não travar a tela.
     const marketOpen = !!document.querySelector(".tfh-sidenav");
     const wait = Math.max(0, Math.min(marketOpen ? 7000 : 2500, 20000 - (now - autosaveFirstAsk)));
-    autosaveTimer = setTimeout(() => { (window.requestIdleCallback ? window.requestIdleCallback(() => autosaveNow(), { timeout: 4000 }) : autosaveNow()); }, wait);
+    autosaveTimer = setTimeout(() => {
+      // Se o jogador acabou de tocar, espera mais um pouco (até o limite de 20 s) em vez de salvar no meio da interação.
+      if (Date.now() - lastInputAt < 1500 && Date.now() - autosaveFirstAsk < 20000) { autosaveTimer = null; autosaveSoon(); return; }
+      (window.requestIdleCallback ? window.requestIdleCallback(() => autosaveNow(), { timeout: 4000 }) : autosaveNow());
+    }, wait);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autosaveNow(true); });
   window.addEventListener("pagehide", () => autosaveNow(true));
   window.addEventListener("blur", () => autosaveNow(true));
-  document.addEventListener("click", () => { clicksSinceSave++; autosaveSoon(); }, true);
-  document.addEventListener("change", () => { clicksSinceSave++; autosaveSoon(); }, true);
+  document.addEventListener("pointerdown", () => { lastInputAt = Date.now(); }, true);
+  document.addEventListener("click", () => { lastInputAt = Date.now(); clicksSinceSave++; autosaveSoon(); }, true);
+  document.addEventListener("change", () => { lastInputAt = Date.now(); clicksSinceSave++; autosaveSoon(); }, true);
   try {
     if (/jsdom/i.test(navigator.userAgent || "")) throw 0; // testes (jsdom): timer periódico seguraria o processo aberto
-    const autosaveInterval = setInterval(() => { if (document.visibilityState === "visible" && (saveDirty || clicksSinceSave > 0) && Date.now() - lastAutosave > (saveDirty ? 19000 : 60000)) autosaveNow(true); }, 20000);
+    const autosaveInterval = setInterval(() => { if (document.visibilityState === "visible" && (saveDirty || clicksSinceSave > 0) && Date.now() - lastAutosave > (saveDirty ? 19000 : 60000) && Date.now() - lastInputAt > 4000) autosaveNow(true); }, 20000); // só com o jogador parado há 4 s: o save não cai no meio de um toque
     autosaveInterval?.unref?.(); // não segura o processo de teste (jsdom/node) aberto
   } catch (_) {}
   async function enterLandscapeMode() {

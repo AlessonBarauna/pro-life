@@ -67,6 +67,8 @@ function deltaFast(prepared, base, current) {
   const removed = [];
   const order = [];
   const currentJson = new Array(current.length);
+  const changedIdx = [];
+  const changedJson = [];
   let n = 0;
 
   for (const item of current) {
@@ -78,24 +80,30 @@ function deltaFast(prepared, base, current) {
     order.push(item.id);
 
     const text = JSON.stringify(item);
-    currentJson[n++] = text;
+    currentJson[n] = text;
 
-    if (prepared.json.get(item.id) !== text) changes.push(item);
+    if (prepared.json.get(item.id) !== text) { changes.push(item); changedIdx.push(n); changedJson.push(text); }
+    n++;
   }
 
   for (const item of base) {
     if (!currentIds.has(item.id)) removed.push(item.id);
   }
 
-  return { patch: { changes, removed, order }, currentJson };
+  return { patch: { changes, removed, order }, currentJson, changedIdx, changedJson };
 }
 
 // Verifica o envelope sem clonar a base: reconstroi o JSON do resultado de restore() a partir do patch (ordem, removidos e
 // alterados via ida e volta pelo JSON) e compara com o JSON do estado atual. Registros inalterados vem do JSON-base, igual ao
 // que restore() devolveria.
-function verifyFast(prepared, patch, currentJson) {
+function verifyFast(prepared, patch, currentJson, changedIdx) {
   const changed = new Map();
-  for (const item of patch.changes) changed.set(item.id, JSON.stringify(JSON.parse(JSON.stringify(item))));
+  // Com changedIdx (vindo de deltaFast) o JSON de cada alterado ja existe em currentJson: evita serializar o registro de novo.
+  const reuse = Array.isArray(changedIdx) && changedIdx.length === patch.changes.length;
+  patch.changes.forEach((item, k) => {
+    const src = reuse && currentJson[changedIdx[k]] !== undefined ? currentJson[changedIdx[k]] : JSON.stringify(item);
+    changed.set(item.id, JSON.stringify(JSON.parse(src)));
+  });
   const removed = new Set(patch.removed);
   if (new Set(patch.order).size !== patch.order.length) return false;
   if (patch.order.length !== currentJson.length) return false;
