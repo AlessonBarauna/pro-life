@@ -211,10 +211,12 @@
     sl.forEach((e, i) => e.classList.toggle("is-on", i === nx));
     const n = box.querySelector("[data-sm27-pgn]"); if (n) n.textContent = (nx + 1) + "/" + sl.length;
   }
-  if (root.setInterval) root.setInterval(() => {
+  // Nos testes (jsdom) o giro automático ficaria segurando o processo aberto.
+  const isJsdomEnv = /jsdom/i.test((root.navigator && root.navigator.userAgent) || "");
+  if (root.setInterval && !isJsdomEnv) { const gemTimer = root.setInterval(() => {
     if (root.document.hidden || Date.now() < gemPausedUntil) return;
     root.document.querySelectorAll("[data-sm27-gems]").forEach((b) => gemStep(b, 1));
-  }, 4000);
+  }, 4000); if (gemTimer && gemTimer.unref) gemTimer.unref(); }
   function centerTable() {
     root.document.querySelectorAll(".sm27-table[data-scroll-me]:not([data-scrolled])").forEach((el) => {
       const me = el.querySelector(".me");

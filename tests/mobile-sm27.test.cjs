@@ -15,7 +15,8 @@ test("Central do celular gera blocos clicáveis e ação principal",()=>{
   const html=M.home(state,D,H,{esc,dayDate:d=>"d"+d,money:v=>"R$ "+v});
   assert.match(html,/data-live-match/);
   assert.match(html,/class="sm27-skip-match" data-simulate="nextMatch">Pular partida/);
-  for(const page of ["inbox","profile","league","market","calendar","matches"])assert.ok(html.includes(`data-page="${page}"`),page);
+  // No modo treinador o bloco "Forma recente" (matches) não existe mais na tela inicial; ele continua no modo jogador.
+  for(const page of ["inbox","profile","league","market","calendar"])assert.ok(html.includes(`data-page="${page}"`),page);
   assert.ok(!/<ul|<li/.test(html),"sem listas dentro de botões");
   assert.match(html,/<button type="button" class="sm27-card sm27-tile"/);
 });

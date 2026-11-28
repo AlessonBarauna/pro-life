@@ -6,6 +6,14 @@
   "use strict";
   const ENTRIES = [
     {
+      id: "2026-11-28-f",
+      date: "2026-11-28",
+      title: "Bastidores",
+      items: [
+        { type: "correcao", text: "Ajuste interno nos testes automáticos da tela inicial do celular; nada muda no jogo." }
+      ]
+    },
+    {
       id: "2026-11-28-e",
       date: "2026-11-28",
       title: "Salvamento bem mais leve",
