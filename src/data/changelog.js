@@ -6,6 +6,15 @@
   "use strict";
   const ENTRIES = [
     {
+      id: "2026-11-30-a",
+      date: "2026-11-30",
+      title: "Mesmo próximo jogo em todas as telas",
+      items: [
+        { type: "correcao", text: "A tela da Seleção agora lista também as Eliminatórias (antes só mostrava amistosos), então o próximo jogo é o mesmo da tela Início." },
+        { type: "correcao", text: "O 'Mando' do jogo da seleção na tela Início agora mostra Em casa ou Fora de verdade." }
+      ]
+    },
+    {
       id: "2026-11-28-f",
       date: "2026-11-28",
       title: "Bastidores",

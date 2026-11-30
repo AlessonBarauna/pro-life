@@ -528,18 +528,33 @@
       message(s,D,`Convite: seleção de ${table[code].name}`,`A confederação quer você como treinador. Responda na aba Seleção até o dia ${s.day+OFFER_TTL}.`);
     }
   }
+  // Lista única dos próximos jogos da seleção treinada (amistosos + eliminatórias). A Central (próximo compromisso) e a tela da Seleção leem daqui.
+  function upcomingFixtures(s,D,cn,team){
+    const out=cn.schedule.filter(m=>!m.played).slice();
+    try{
+      const cq=(D.NationalTeam||root.ProLifeNationalTeam)?.coachQualView?.(s);
+      if(cq&&cq.teamId===cn.teamId){
+        const name=id=>(cq.table.find(r=>r.id===id)||{}).name||id;
+        for(const m of cq.fixtures||[])if(!m.played&&m.day>=s.day&&(m.homeId===cn.teamId||m.awayId===cn.teamId)){
+          const home=m.homeId===cn.teamId,oppId=home?m.awayId:m.homeId;
+          out.push({id:"q|"+(m.id||m.day+"|"+oppId),day:m.day,season:s.season,opponentCode:oppId,opponent:name(oppId),home,competition:"Eliminatórias da Copa",stage:m.round?`Rodada ${m.round}`:"Seleção",played:false,qualifier:true});
+        }
+      }
+    }catch(e){}
+    return out.sort((a,b)=>a.day-b.day);
+  }
   // Próximo jogo da seleção treinada (amistosos e eliminatórias): alimenta o "próximo compromisso" da Central.
   function nextFixture(s,D){
     if(!isCoach(s))return null;
     const cn=init(s);if(!cn||!cn.teamId)return null;
     const team=teamOf(s,D,cn.teamId);if(!team)return null;
     const out=[];
-    for(const m of cn.schedule)if(!m.played&&m.day>=s.day)out.push({day:m.day,home:m.home?team.name:m.opponent,away:m.home?m.opponent:team.name,opponent:m.opponent,competition:m.competition||"Amistoso internacional",stage:"Seleção"});
+    for(const m of cn.schedule)if(!m.played&&m.day>=s.day)out.push({day:m.day,home:m.home?team.name:m.opponent,away:m.home?m.opponent:team.name,opponent:m.opponent,ownHome:!!m.home,competition:m.competition||"Amistoso internacional",stage:"Seleção"});
     try{
       const cq=(D.NationalTeam||root.ProLifeNationalTeam)?.coachQualView?.(s);
       if(cq&&cq.teamId===cn.teamId){
         const name=id=>(cq.table.find(r=>r.id===id)||{}).name||id;
-        for(const m of cq.fixtures||[])if(!m.played&&m.day>=s.day&&(m.homeId===cn.teamId||m.awayId===cn.teamId))out.push({day:m.day,home:name(m.homeId),away:name(m.awayId),opponent:name(m.homeId===cn.teamId?m.awayId:m.homeId),competition:"Eliminatórias da Copa",stage:m.round?`Rodada ${m.round}`:"Seleção"});
+        for(const m of cq.fixtures||[])if(!m.played&&m.day>=s.day&&(m.homeId===cn.teamId||m.awayId===cn.teamId))out.push({day:m.day,home:name(m.homeId),away:name(m.awayId),opponent:name(m.homeId===cn.teamId?m.awayId:m.homeId),ownHome:m.homeId===cn.teamId,competition:"Eliminatórias da Copa",stage:m.round?`Rodada ${m.round}`:"Seleção"});
       }
     }catch(e){}
     return out.sort((a,b)=>a.day-b.day)[0]||null;
@@ -621,7 +636,7 @@
     const table=strengthTable(s,D),rep=reputationOf(s),team=cn.teamId?teamOf(s,D,cn.teamId):null;
     const nations=CODES.filter(c=>table[c]).map(c=>{const need=requiredReputation(s,D,c);return {code:c,name:table[c].name,confederation:table[c].confederation,strength:table[c].strength,need,eligible:rep>=need,current:c===cn.teamId};}).sort((a,b)=>Number(b.current)-Number(a.current)||Number(b.eligible)-Number(a.eligible)||(a.eligible?b.strength-a.strength:a.need-b.need)||b.strength-a.strength);
     const out={rep,teamId:cn.teamId,team:team?{code:cn.teamId,name:team.name,confederation:team.confederation}:null,board:Math.round(cn.board),formation:cn.formation,formations:Object.keys(FORMATIONS),manual:cn.manual,callup:callupView(s,D,cn),offers:cn.offers.filter(o=>o.expires>=s.day),applications:cn.applications.map(a=>({...a})),rejected:{...cn.rejected},cooldownUntil:cn.cooldownUntil,day:s.day,nations,history:cn.history,
-      results:cn.matches.filter(m=>m.day>=(cn.since??0)).slice(0,30),fixtures:cn.schedule.filter(m=>!m.played).slice(0,12)};
+      results:cn.matches.filter(m=>m.day>=(cn.since??0)).slice(0,30),fixtures:upcomingFixtures(s,D,cn,team).slice(0,12)};
     out.titles=(cn.titles||[]).slice();out.awards=(cn.awards||[]).slice();
     const w=out.results;out.record={p:w.length,v:w.filter(m=>m.result==="V").length,e:w.filter(m=>m.result==="E").length,d:w.filter(m=>m.result==="D").length,gf:w.reduce((a,m)=>a+m.gf,0),ga:w.reduce((a,m)=>a+m.ga,0)};
     if(cn.teamId){
