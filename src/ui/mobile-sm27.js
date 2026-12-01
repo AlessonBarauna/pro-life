@@ -45,7 +45,7 @@
   function inboxTile(state, H, esc, tile, row, natBtn) {
     const msgs = (H.messages || []).slice(0, 12);
     const unread = Number(H.unread) || 0;
-    return tile("inbox", "Caixa de entrada", `<span class="sm27-list sm27-scroll">${msgs.map((m) => row(m.read ? "" : "new", `<b></b><span>${esc(m.subject || m.title || "Mensagem")}</span>`)).join("") || row("", "<span>Nenhuma mensagem.</span>")}</span>`, unread ? `<i class="sm27-badge">${unread}</i>` : "") .replace(/<\/button>$/, `${natBtn}</button>`);
+    return tile("inbox", "Caixa de entrada", `<span class="sm27-list sm27-scroll">${msgs.map((m) => row(m.read ? "" : "new", `<b></b><span>${esc(m.subject || m.title || "Mensagem")}</span>`)).join("") || row("", "<span>Nenhuma mensagem.</span>")}</span>`, unread ? `<i class="sm27-badge">${unread}</i>` : "") .replace(/<\/div>$/, `${natBtn}</div>`);
   }
 
   function home(state, D, H, h) {
@@ -69,7 +69,8 @@
         </section>`
       : `<section class="sm27-card sm27-match sm27-match-empty"><h3>Sem jogo agendado</h3><p>Abra o calendário ou avance o dia.</p><div class="sm27-match-actions"><button type="button" class="primary" data-page="calendar">Calendário</button><button type="button" data-advance="1">+1 dia</button></div></section>`;
 
-    const tile = (page, title, body, badge = "") => `<button type="button" class="sm27-card sm27-tile" data-page="${esc(page)}"><span class="sm27-h"><span class="sm27-ht">${title}</span>${badge}</span>${body}</button>`;
+    // div role="button" (e não <button>): no iPhone o conteúdo dentro de <button> não rola com o dedo, e as caixas com lista precisam rolar.
+    const tile = (page, title, body, badge = "", cls = "") => `<div role="button" tabindex="0" class="sm27-card sm27-tile${cls ? " " + cls : ""}" data-page="${esc(page)}"><span class="sm27-h"><span class="sm27-ht">${title}</span>${badge}</span>${body}</div>`;
     const row = (cls, inner) => `<span class="sm27-li ${cls || ""}">${inner}</span>`;
 
     const msgs = (H.messages || []).slice(0, 3);
@@ -83,12 +84,12 @@
     const coach = tile("profile", state.mode === "coach" ? "Treinador" : "Jogador", `<span class="sm27-rings"><span>${ring(rep, "Reputação")}</span><span>${ring(board, state.mode === "coach" ? "Diretoria" : "Confiança")}</span></span>`);
 
     const CT = H.competitionTable || H.table || {};
-    let rows = (CT.rows || []).slice();
+    let rows = (CT.all || CT.rows || []).slice();
     if (H.table?.all?.length && rows.length && rows[0]?.id === H.table.rows?.[0]?.id) rows = H.table.all.slice();
     const me = rows.findIndex((x) => x.id === state.clubId);
     const show = rows.length;
     const from = 0;
-    const comp = tile(CT.page || "league", esc(next && !next.national ? next.competitionName : (CT.league || "Competições")), `<span class="sm27-table sm27-scroll" data-no-crest data-scroll-me><small><em>J</em><em>Pts</em></small>${rows.slice(from, from + show).map((x) => `<span class="${x.id === state.clubId ? "me" : ""}"><span>${x.position}</span>${miniCrest(x.id, x.name, esc)}<b>${esc(abbr(D.club(state, x.id)) || x.name)}</b><em>${x.stats?.played ?? 0}</em><em>${x.stats?.points ?? 0}</em></span>`).join("") || "<span><b>Sem tabela</b></span>"}</span>`);
+    const comp = tile(CT.page || "league", esc(next && !next.national ? next.competitionName : (CT.league || "Competições")), `<span class="sm27-table sm27-scroll" data-no-crest data-scroll-me><small><em>J</em><em>Pts</em></small>${rows.slice(from, from + show).map((x) => `<span class="${x.id === state.clubId ? "me" : ""}"><span>${x.position}</span>${miniCrest(x.id, x.name, esc)}<b>${esc(abbr(D.club(state, x.id)) || x.name)}</b><em>${x.stats?.played ?? 0}</em><em>${x.stats?.points ?? 0}</em></span>`).join("") || "<span><b>Sem tabela</b></span>"}</span>`, "", "sm27-comp");
 
     const offers = (state.offers || []).filter((o) => o.expires >= state.day).length;
     const coachItems = [...(Array.isArray(state.coachCareer?.negotiations) ? state.coachCareer.negotiations : []), ...(Array.isArray(state.coachCareer?.saleOffers) ? state.coachCareer.saleOffers : [])];
@@ -135,7 +136,8 @@
     const matchCard = nx
       ? `<section class="sm27-card sm27-match"><div class="sm27-teams"><div class="sm27-team">${natCrest(nx.home ? me.code : nx.opponentCode, nx.home ? me.name : nx.opponent, esc)}<b>${esc(nx.home ? me.name : nx.opponent)}</b></div><div class="sm27-vs"><span class="sm27-ovr">${(nx.home ? Math.round(o.power) : strengthOf(nx.opponentCode)) || "–"}</span><em>vs</em><span class="sm27-ovr sm27-ovr-b">${(nx.home ? strengthOf(nx.opponentCode) : Math.round(o.power)) || "–"}</span></div><div class="sm27-team">${natCrest(nx.home ? nx.opponentCode : me.code, nx.home ? nx.opponent : me.name, esc)}<b>${esc(nx.home ? nx.opponent : me.name)}</b></div></div><div class="sm27-meta"><span><i>${esc(lbl(nx.competition))}</i>${esc(nx.stage || "Seleção")}</span><span><i>Data</i>${h.dayDate(nx.day)}</span><span><i>Em</i>${days === 0 ? "Hoje" : days + " dia" + (days === 1 ? "" : "s")}</span><span><i>Mando</i>${nx.home ? "Em casa" : "Fora"}</span></div><div class="sm27-match-actions"><button type="button" class="primary" data-live-match>Acompanhar partida</button><button type="button" data-cn-open="escalacao">Equipe</button><button type="button" data-cn-open="taticas">Táticas</button></div></section>`
       : `<section class="sm27-card sm27-match sm27-match-empty"><h3>Sem jogo da seleção agendado</h3><p>Os jogos acontecem nas datas FIFA.</p><div class="sm27-match-actions"><button type="button" class="primary" data-cn-open="calendario">Calendário da seleção</button></div></section>`;
-    const tile = (page, title, body, badge = "") => `<button type="button" class="sm27-card sm27-tile" data-page="${esc(page)}"><span class="sm27-h"><span class="sm27-ht">${title}</span>${badge}</span>${body}</button>`;
+    // div role="button" (e não <button>): no iPhone o conteúdo dentro de <button> não rola com o dedo, e as caixas com lista precisam rolar.
+    const tile = (page, title, body, badge = "", cls = "") => `<div role="button" tabindex="0" class="sm27-card sm27-tile${cls ? " " + cls : ""}" data-page="${esc(page)}"><span class="sm27-h"><span class="sm27-ht">${title}</span>${badge}</span>${body}</div>`;
     const row = (cls, inner) => `<span class="sm27-li ${cls || ""}">${inner}</span>`;
     const inbox = inboxTile(state, H, esc, tile, row, `<span class="sm27-switch" role="button" tabindex="0" data-sm27-home-view="club">Clube</span>`);
     const coach = tile("national", "Selecionador", `<span class="sm27-rings"><span>${ring(state.reputation, "Reputação")}</span><span>${ring(o.board, "Confiança")}</span></span>`);
@@ -222,7 +224,7 @@
       const me = el.querySelector(".me");
       if (!el.clientHeight) return;
       el.setAttribute("data-scrolled", "1");
-      if (me) el.scrollTop = Math.max(0, me.offsetTop - 20);
+      if (me) { const a = el.getBoundingClientRect(), b = me.getBoundingClientRect(); el.scrollTop = Math.max(0, el.scrollTop + (b.top - a.top) - Math.max(0, (el.clientHeight - b.height) / 2)); } // centraliza a linha do clube na caixa
     });
   }
   if (root.document) {

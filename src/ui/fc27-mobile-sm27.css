@@ -161,7 +161,7 @@
   .sm27-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sm27-gap); min-height:0; }
 
   .sm27-card { border:1px solid var(--sm27-line); border-radius:10px; background:var(--sm27-panel); color:var(--sm27-text); min-height:0; overflow:hidden; }
-  button.sm27-tile { display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:8px 9px; text-align:left; font:inherit; min-height:0 !important; cursor:pointer; text-transform:none; letter-spacing:0; }
+  .sm27-tile { display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:8px 9px; text-align:left; font:inherit; min-height:0 !important; cursor:pointer; text-transform:none; letter-spacing:0; }
   .sm27-h { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:var(--sm27-text); }
   .sm27-badge { margin-left:auto; font-style:normal; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#e0443e; color:#fff; font-size:10px; display:inline-grid; place-items:center; }
   .sm27-list { display:flex; flex-direction:column; gap:3px; min-height:0; overflow:hidden; }

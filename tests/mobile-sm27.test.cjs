@@ -18,7 +18,9 @@ test("Central do celular gera blocos clicáveis e ação principal",()=>{
   // No modo treinador o bloco "Forma recente" (matches) não existe mais na tela inicial; ele continua no modo jogador.
   for(const page of ["inbox","profile","league","market","calendar"])assert.ok(html.includes(`data-page="${page}"`),page);
   assert.ok(!/<ul|<li/.test(html),"sem listas dentro de botões");
-  assert.match(html,/<button type="button" class="sm27-card sm27-tile"/);
+  // As caixas são div role="button" (rolam no iPhone, ao contrário de <button>).
+  assert.match(html,/<div role="button" tabindex="0" class="sm27-card sm27-tile/);
+  assert.match(html,/sm27-comp/);
 });
 test("CSS do celular fica restrito à orientação horizontal de aparelhos baixos",()=>{
   const css=read("src/ui/fc27-mobile-sm27.css");

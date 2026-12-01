@@ -6,6 +6,16 @@
   "use strict";
   const ENTRIES = [
     {
+      id: "2026-12-01-a",
+      date: "2026-12-01",
+      title: "Champions e Caixa de entrada com rolagem",
+      items: [
+        { type: "correcao", text: "A classificação da Champions League (e de Europa/Conference/Libertadores) voltou a aparecer na tela inicial: antes ela ficava espremida numa faixa e sumia." },
+        { type: "novo", text: "A classificação da Champions mostra todas as posições (36 times) e abre já centralizada no seu clube." },
+        { type: "correcao", text: "Caixa de entrada e tabela agora rolam com o dedo no iPhone (antes eram botões, que não rolam)." }
+      ]
+    },
+    {
       id: "2026-11-30-a",
       date: "2026-11-30",
       title: "Mesmo próximo jogo em todas as telas",

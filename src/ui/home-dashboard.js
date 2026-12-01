@@ -265,6 +265,22 @@
         ...base,
         kind: "league",
         position: index + 1,
+        all: records.map(r => ({
+          id: r.id,
+          name: D.club(s, r.id)?.name ||
+            (s.globalFootball?.clubs || []).find(c => c.id === r.id)?.name ||
+            r.id,
+          position: r.position,
+          stats: {
+            points: r.points,
+            played: r.played,
+            w: r.wins,
+            d: r.draws,
+            l: r.losses,
+            gf: r.gf,
+            ga: r.ga
+          }
+        })),
         rows: records.slice(start, start + 5).map(r => ({
           id: r.id,
           name: D.club(s, r.id)?.name ||

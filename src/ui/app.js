@@ -10173,7 +10173,7 @@ const coachAreaWrap=(()=>{
       render();
       return;
     }
-    const b = e.target.closest("button");
+    const b = e.target.closest("button, .sm27-tile[role=\"button\"]"); // as caixas da tela inicial do celular são div (para rolar no iPhone)
     if (!b) return;
 
     if (b.dataset.squadDetailTab) {
